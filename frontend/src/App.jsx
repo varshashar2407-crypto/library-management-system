@@ -9,14 +9,11 @@ import ForgotPassword from "./pages/ForgotPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import About from "./pages/About.jsx";
 import NearbyLibraries from "./pages/NearbyLibraries.jsx";
-import Books from "./pages/Books.jsx";
 import LibraryBooks from "./pages/LibraryBooks.jsx";
 import AddBook from "./pages/AddBook.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import MemberDashboard from "./pages/MemberDashboard.jsx";
 import VerifyOtp from "./pages/VerifyOtp.jsx";
-import MyEbooks from "./pages/MyEbooks.jsx";
-import PremiumEbook from "./pages/PremiumEbook.jsx";
 import MyMemberships from "./pages/MyMemberships.jsx";
 import MyIssuedBooks from "./pages/MyIssuedBooks.jsx";
 import Profile from "./pages/Profile.jsx";
@@ -131,15 +128,6 @@ function AppContent() {
         />
 
         <Route
-          path="/books"
-          element={
-            <ProtectedRoute>
-              <Books />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
           path="/library/:libraryId/books"
           element={
             <ProtectedRoute>
@@ -162,24 +150,6 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <MemberDashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/my-ebooks"
-          element={
-            <ProtectedRoute>
-              <MyEbooks />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/premium-ebooks"
-          element={
-            <ProtectedRoute>
-              <PremiumEbook />
             </ProtectedRoute>
           }
         />

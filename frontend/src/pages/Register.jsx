@@ -54,11 +54,15 @@ export default function Register() {
       return;
     }
 
-
     const email = normalizeEmail(form.email);
     const phone = form.phone.trim();
-
    const pincode = form.pincode.trim();
+
+   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  setMessage("Please enter a valid email address.");
+  setMessageType("error");
+  return;
+  }
 
     if (!/^[0-9]{6}$/.test(pincode)) {
       setMessage("Please enter a valid 6-digit pincode.");
@@ -67,12 +71,31 @@ export default function Register() {
     }
 
 
-    if (!/^[0-9]{10}$/.test(phone)) {
-      setMessage("Please enter a valid 10-digit phone number.");
-      setMessageType("error");
-      return;
-    }
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+  setMessage("Please enter a valid 10-digit Indian mobile number.");
+  setMessageType("error");
+  return;
+  }
 
+  const namePattern = /^[A-Za-z\s.'-]{2,50}$/;
+
+if (!namePattern.test(form.name.trim())) {
+  setMessage("Please enter a valid full name.");
+  setMessageType("error");
+  return;
+}
+
+if (!namePattern.test(form.area.trim())) {
+  setMessage("Please enter a valid area name.");
+  setMessageType("error");
+  return;
+}
+
+if (!namePattern.test(form.city.trim())) {
+  setMessage("Please enter a valid city name.");
+  setMessageType("error");
+  return;
+}
 
     if (form.password.length < 8) {
       setMessage("Password must be at least 8 characters long.");
