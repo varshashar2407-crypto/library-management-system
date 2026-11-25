@@ -5,24 +5,30 @@ import api from "../api/axios.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import "./Login.css";
 
+
 const normalizeEmail = (value) => value.trim().toLowerCase();
+
 
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
+
 
   const [form, setForm] = useState({
     email: "",
     password: ""
   });
 
+
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+
   const handleChange = (event) => {
     const { name, value } = event.target;
+
 
     setForm((prev) => ({
       ...prev,
@@ -30,14 +36,18 @@ export default function Login() {
     }));
   };
 
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+
 
     if (submitting) {
       return;
     }
 
+
     const email = normalizeEmail(form.email);
+
 
     if (!email || !form.password) {
       setMessage("Please enter your email and password.");
@@ -45,9 +55,11 @@ export default function Login() {
       return;
     }
 
+
     setSubmitting(true);
     setMessage("");
     setMessageType("");
+
 
     try {
       const { data } = await api.post(
@@ -63,21 +75,16 @@ export default function Login() {
         }
       );
 
+
       if (!data?.user || !data?.token) {
         setMessage("Login failed. Please try again.");
         setMessageType("error");
         return;
       }
 
-      if (data.user.isVerified === false) {
-        setMessage(
-          "Your account is not verified. Please complete OTP verification first."
-        );
-        setMessageType("error");
-        return;
-      }
 
       login(data.token, data.user);
+
 
       navigate(
         data.user.role === "admin"
@@ -88,13 +95,9 @@ export default function Login() {
       const status = error.response?.status;
       const serverMessage = error.response?.data?.message;
 
+
       if (status === 401) {
         setMessage("Invalid email or password.");
-      } else if (status === 403) {
-        setMessage(
-          serverMessage ||
-            "Your account is not verified. Please complete OTP verification."
-        );
       } else if (status === 404) {
         setMessage("No account found with this email. Please register first.");
       } else if (!error.response) {
@@ -105,15 +108,18 @@ export default function Login() {
         );
       }
 
+
       setMessageType("error");
     } finally {
       setSubmitting(false);
     }
   };
 
+
   return (
     <main className="login-portal">
       <div className="login-portal-glow" aria-hidden="true" />
+
 
       <section className="login-portal-card">
         <header className="login-portal-head">
@@ -121,9 +127,11 @@ export default function Login() {
             ✦
           </span>
 
+
           <p className="login-portal-eyebrow">
             LIBRIX · MEMBER ACCESS
           </p>
+
 
           <h1>
             Open the door to
@@ -131,10 +139,12 @@ export default function Login() {
             <em>your next chapter.</em>
           </h1>
 
+
           <p className="login-portal-note">
             Sign in to access your reading room and dashboard.
           </p>
         </header>
+
 
         {message && (
           <p
@@ -145,11 +155,14 @@ export default function Login() {
           </p>
         )}
 
+
         <form onSubmit={handleSubmit} noValidate>
           <label htmlFor="portal-email">Email address</label>
 
+
           <div className="login-portal-field">
             <span aria-hidden="true">@</span>
+
 
             <input
               id="portal-email"
@@ -161,6 +174,7 @@ export default function Login() {
               onBlur={(event) => {
                 const email = normalizeEmail(event.target.value);
 
+
                 setForm((prev) => ({
                   ...prev,
                   email
@@ -171,10 +185,13 @@ export default function Login() {
             />
           </div>
 
+
           <label htmlFor="portal-password">Password</label>
+
 
           <div className="login-portal-field">
             <span aria-hidden="true">✦</span>
+
 
             <input
               id="portal-password"
@@ -187,21 +204,24 @@ export default function Login() {
               required
             />
 
+
             <button
               type="button"
               className="login-portal-eye"
               onClick={() => setShowPassword((previous) => !previous)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
+              aria-pressed={showPassword}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
+
           <button type="submit" disabled={submitting}>
             {submitting ? "Unlocking…" : "Unlock reading room"}
           </button>
         </form>
+
 
         <footer className="login-portal-footer">
           <Link to="/forgot-password">Forgot password?</Link>
@@ -209,6 +229,7 @@ export default function Login() {
           <Link to="/register">Create an account</Link>
         </footer>
       </section>
+
 
       <p className="login-portal-quote">
         “A library is not a building. It is a doorway.”

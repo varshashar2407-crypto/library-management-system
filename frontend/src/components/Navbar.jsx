@@ -9,8 +9,6 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 const navLinks = [
   { label: "Nearby Libraries", to: "/nearby-libraries" },
-  { label: "Books", to: "/books" },
-  { label: "Ebooks", to: "/my-ebooks" },
   { label: "Membership", to: "/my-memberships" },
   { label: "Issued Books", to: "/my-issued-books" },
 ];
@@ -48,7 +46,7 @@ export default function Navbar() {
   const closeNavigation = () => {
     setIsMenuOpen(false);
     setIsProfileOpen(false);
-  };
+  }; 
 
   useEffect(() => {
     const handleClickOutside = (event) => {

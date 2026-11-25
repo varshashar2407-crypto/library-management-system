@@ -3,136 +3,191 @@ import { useParams, Link } from "react-router-dom";
 import API from "../api/axios";
 import "./LibraryBooks.css";
 
+
 export default function LibraryBooks() {
   const { libraryId } = useParams();
 
+
   const [books, setBooks] = useState([]);
-  const [issuedIds, setIssuedIds] = useState([]);
+  const [issues, setIssues] = useState([]);
+  const [ebookRequests, setEbookRequests] = useState([]);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [loading, setLoading] = useState(true);
-  const [issuingId, setIssuingId] = useState(null);
+  const [actionId, setActionId] = useState(null);
 
-  const fetchBooks = async () => {
+
+  const loadLibraryData = async () => {
     try {
-      const response = await API.get(`/books/library/${libraryId}`);
+      const booksResponse = await API.get(
+        `/books/library/${libraryId}`
+      );
 
-      setBooks(Array.isArray(response.data) ? response.data : []);
+
+      setBooks(
+        Array.isArray(booksResponse.data)
+          ? booksResponse.data
+          : []
+      );
     } catch (error) {
       setMessage(
-        error.response?.data?.message || "Failed to load books."
+        error.response?.data?.message ||
+          "Failed to load books."
       );
       setMessageType("error");
     } finally {
       setLoading(false);
     }
-  };
 
-  const fetchMyIssues = async () => {
-    try {
-      const response = await API.get("/issues/my");
-
-      setIssuedIds(
-        response.data
-          .filter((issue) => issue.status === "issued")
-          .map((issue) => issue.book?._id || issue.book)
-      );
-    } catch (error) {
-      setIssuedIds([]);
-    }
-  };
-
-  const issueBook = async (bookId) => {
-    if (issuingId) {
-      return;
-    }
-
-    setIssuingId(bookId);
-    setMessage("");
-    setMessageType("");
-
-    try {
-      await API.post(`/books/${bookId}/issue`, {
-        libraryId
-      });
-
-      setIssuedIds((previous) => [...previous, bookId]);
-      setMessage("Book issued successfully!");
-      setMessageType("success");
-
-      fetchBooks();
-    } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Failed to issue book."
-      );
-      setMessageType("error");
-    } finally {
-      setIssuingId(null);
-    }
-  };
-
-  useEffect(() => {
-  let ignore = false;
-
-  const loadLibraryData = async () => {
-    try {
-      const response = await API.get(`/books/library/${libraryId}`);
-
-      if (!ignore) {
-        setBooks(Array.isArray(response.data) ? response.data : []);
-      }
-    } catch (error) {
-      if (!ignore) {
-        setMessage(
-          error.response?.data?.message || "Failed to load books."
-        );
-        setMessageType("error");
-      }
-    } finally {
-      if (!ignore) {
-        setLoading(false);
-      }
-    }
 
     try {
       const issueResponse = await API.get("/issues/my");
 
-      if (!ignore) {
-        setIssuedIds(
-          issueResponse.data
-            .filter((issue) => issue.status === "issued")
-            .map((issue) => issue.book?._id || issue.book)
-        );
-      }
+
+      setIssues(
+        Array.isArray(issueResponse.data)
+          ? issueResponse.data
+          : []
+      );
     } catch {
-      if (!ignore) {
-        setIssuedIds([]);
-      }
+      setIssues([]);
+    }
+
+
+    try {
+      const ebookResponse = await API.get(
+        "/books/my-ebooks"
+      );
+
+
+      const ebookList = Array.isArray(ebookResponse.data)
+        ? ebookResponse.data
+        : ebookResponse.data?.ebooks || [];
+
+
+      setEbookRequests(ebookList);
+    } catch {
+      setEbookRequests([]);
     }
   };
 
-  loadLibraryData();
 
-  return () => {
-    ignore = true;
+  useEffect(() => {
+    let ignore = false;
+
+
+    const loadData = async () => {
+      await loadLibraryData();
+    };
+
+
+    loadData();
+
+
+    return () => {
+      ignore = true;
+    };
+  }, [libraryId]);
+
+
+  const getIssue = (bookId) =>
+    issues.find(
+      (issue) =>
+        (issue.book?._id || issue.book) === bookId &&
+        ["requested", "issued"].includes(issue.status)
+    );
+
+
+  const isEbookApproved = (bookId) =>
+    ebookRequests.some((book) => book._id === bookId);
+
+
+  const requestIssue = async (bookId) => {
+    setActionId(bookId);
+    setMessage("");
+    setMessageType("");
+
+
+    try {
+      const { data } = await API.post("/issues", {
+        bookId,
+        libraryId
+      });
+
+
+      setMessage(
+        data.message || "Issue request sent to admin."
+      );
+      setMessageType("success");
+
+
+      const issueResponse = await API.get("/issues/my");
+      setIssues(
+        Array.isArray(issueResponse.data)
+          ? issueResponse.data
+          : []
+      );
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message ||
+          "Could not send issue request."
+      );
+      setMessageType("error");
+    } finally {
+      setActionId(null);
+    }
   };
-}, [libraryId]);
+
+
+  const requestEbook = async (bookId) => {
+    setActionId(bookId);
+    setMessage("");
+    setMessageType("");
+
+
+    try {
+      const { data } = await API.post(
+        `/books/${bookId}/ebook/request`
+      );
+
+
+      setMessage(
+        data.message || "eBook request sent to admin."
+      );
+      setMessageType("success");
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message ||
+          "Could not request this eBook."
+      );
+      setMessageType("error");
+    } finally {
+      setActionId(null);
+    }
+  };
+
 
   const availableCount = books.filter(
-    (book) => book.availableCopies > 0
+    (book) => !book.isEbook && book.availableCopies > 0
   ).length;
+
 
   return (
     <main className="library-books">
       <header className="library-books-hero">
         <div className="library-books-hero-copy">
-          <Link to="/nearby-libraries" className="library-books-back">
+          <Link
+            to="/nearby-libraries"
+            className="library-books-back"
+          >
             ← BACK TO LIBRARIES
           </Link>
+
 
           <p className="library-books-eyebrow">
             LIBRARY COLLECTION
           </p>
+
 
           <h1>
             Books on
@@ -140,15 +195,21 @@ export default function LibraryBooks() {
             <em>this shelf.</em>
           </h1>
 
+
           <p className="library-books-text">
-            Browse the available collection and issue your next
-            read from this library.
+            Browse the available collection and request your
+            next read from this library.
           </p>
         </div>
 
-        <div className="library-books-hero-art" aria-hidden="true">
+
+        <div
+          className="library-books-hero-art"
+          aria-hidden="true"
+        >
           <div className="library-books-ring" />
           <span className="library-books-star">✦</span>
+
 
           <div className="library-books-badge">
             <span>THIS LIBRARY</span>
@@ -158,20 +219,26 @@ export default function LibraryBooks() {
               books
             </strong>
             <small>
-              {loading ? "LOADING…" : `${availableCount} AVAILABLE`}
+              {loading
+                ? "LOADING…"
+                : `${availableCount} AVAILABLE`}
             </small>
           </div>
         </div>
       </header>
 
+
       {message && (
         <p
           className={`library-books-message library-books-message-${messageType}`}
-          role={messageType === "error" ? "alert" : "status"}
+          role={
+            messageType === "error" ? "alert" : "status"
+          }
         >
           {message}
         </p>
       )}
+
 
       <section className="library-books-section">
         <div className="library-books-heading">
@@ -184,6 +251,7 @@ export default function LibraryBooks() {
                 }`}
           </span>
         </div>
+
 
         {loading ? (
           <div className="library-books-empty">
@@ -203,9 +271,16 @@ export default function LibraryBooks() {
         ) : (
           <div className="library-books-grid">
             {books.map((book) => {
-              const isIssued = issuedIds.includes(book._id);
-              const isAvailable = book.availableCopies > 0;
-              const isIssuing = issuingId === book._id;
+              const bookIssue = getIssue(book._id);
+              const isRequested =
+                bookIssue?.status === "requested";
+              const isIssued =
+                bookIssue?.status === "issued";
+              const isEbook = Boolean(book.isEbook);
+              const isEbookOpen =
+                isEbook && isEbookApproved(book._id);
+              const isBusy = actionId === book._id;
+
 
               return (
                 <article
@@ -219,39 +294,83 @@ export default function LibraryBooks() {
                     </span>
                   </div>
 
+
                   <div className="library-book-body">
                     <h3>{book.title}</h3>
                     <p className="library-book-author">
                       by {book.author}
                     </p>
 
+
                     <span
                       className={
-                        isAvailable
+                        isEbook
+                          ? "library-book-status library-book-status-ok"
+                          : book.availableCopies > 0
                           ? "library-book-status library-book-status-ok"
                           : "library-book-status library-book-status-off"
                       }
                     >
-                      {isAvailable
+                      {isEbook
+                        ? "Available online"
+                        : book.availableCopies > 0
                         ? `${book.availableCopies} available`
                         : "Out of stock"}
                     </span>
                   </div>
 
+
                   <div className="library-book-actions">
-                    <button
-                      type="button"
-                      onClick={() => issueBook(book._id)}
-                      disabled={!isAvailable || isIssued || isIssuing}
-                    >
-                      {isIssued
-                        ? "Issued ✓"
-                        : isIssuing
-                        ? "Issuing…"
-                        : isAvailable
-                        ? "Issue book"
-                        : "Out of stock"}
-                    </button>
+                    {isEbook ? (
+                      isEbookOpen ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            (window.location.href = `/ebook/${book._id}`)
+                          }
+                        >
+                          Open
+                        </button>
+                      ) : isBusy ? (
+                        <button type="button" disabled>
+                          Sending request…
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            requestEbook(book._id)
+                          }
+                        >
+                          Request eBook
+                        </button>
+                      )
+                    ) : isIssued ? (
+                      <button type="button" disabled>
+                        Issued ✓
+                      </button>
+                    ) : isRequested ? (
+                      <button type="button" disabled>
+                        Request sent
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={
+                          book.availableCopies <= 0 ||
+                          isBusy
+                        }
+                        onClick={() =>
+                          requestIssue(book._id)
+                        }
+                      >
+                        {isBusy
+                          ? "Sending request…"
+                          : book.availableCopies > 0
+                          ? "Request issue"
+                          : "Out of stock"}
+                      </button>
+                    )}
                   </div>
                 </article>
               );
