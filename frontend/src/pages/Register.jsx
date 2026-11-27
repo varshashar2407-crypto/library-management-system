@@ -67,92 +67,23 @@ export default function Register() {
     }
 
 
-
     const email = normalizeEmail(form.email);
     const phone = form.phone.trim();
-    const pincode = form.pincode.trim();
-    const area = form.area.trim();
-    const city = form.city.trim();
-    const name = form.name.trim();
 
+   const pincode = form.pincode.trim();
 
-
-    if (!name) {
-      setMessage("Please enter your full name.");
+    if (!/^[0-9]{6}$/.test(pincode)) {
+      setMessage("Please enter a valid 6-digit pincode.");
       setMessageType("error");
       return;
     }
 
 
-
-    if (
-      !/^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(name)
-    ) {
-      setMessage(
-        "Please enter a valid full name."
-      );
+    if (!/^[0-9]{10}$/.test(phone)) {
+      setMessage("Please enter a valid 10-digit phone number.");
       setMessageType("error");
       return;
     }
-
-
-
-    if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
-    ) {
-      setMessage(
-        "Please enter a valid email address."
-      );
-      setMessageType("error");
-      return;
-    }
-
-
-
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      setMessage(
-        "Please enter a valid 10-digit Indian mobile number."
-      );
-      setMessageType("error");
-      return;
-    }
-
-
-
-    if (
-      !/^[A-Za-z][A-Za-z0-9\s.'-]{1,49}$/.test(area)
-    ) {
-      setMessage(
-        "Please enter a valid area name."
-      );
-      setMessageType("error");
-      return;
-    }
-
-
-
-    if (
-      !/^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(city)
-    ) {
-      setMessage(
-        "Please enter a valid city name."
-      );
-      setMessageType("error");
-      return;
-    }
-
-
-
-    if (
-      !/^[1-9][0-9]{5}$/.test(pincode)
-    ) {
-      setMessage(
-        "Please enter a valid 6-digit pincode."
-      );
-      setMessageType("error");
-      return;
-    }
-
 
 
     if (form.password.length < 8) {
